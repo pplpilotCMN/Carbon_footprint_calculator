@@ -1,0 +1,162 @@
+CO2 CALCULATOR PROJECT BREAKDOWN
+=================================
+
+PROJECT OVERVIEW
+----------------
+A web application for calculating carbon emissions from various activities and transportation methods. 
+The application tracks user activities, calculates carbon footprints, and provides visualizations.
+
+TECHNOLOGIES USED
+-----------------
+
+Backend:
+- Python 3.12
+- Flask (Web Framework)
+- Flask-SQLAlchemy (ORM)
+- Flask-Login (Authentication)
+- MySQL Connector (Database)
+- bcrypt (Password Hashing)
+
+Frontend:
+- HTML5
+- CSS3
+- JavaScript (Vanilla)
+- Jinja2 Templating
+
+Database:
+- MySQL
+- SQLAlchemy ORM
+
+External APIs:
+- DVLA API (Vehicle information)
+
+Development Tools:
+- Virtual Environment (.venv)
+- Requirements.txt for dependencies
+
+PROJECT STRUCTURE
+-----------------
+
+/ (Root Directory)
+├── app.py                 # Main Flask application
+├── config.py             # Configuration settings
+├── requirements.txt      # Python dependencies
+├── cookies.txt          # Cookie storage
+│
+├── database/
+│   ├── init_db.py       # Database initialization
+│   └── schema.sql       # Database schema
+│
+├── models/              # Data models
+│   ├── __init__.py
+│   ├── user.py          # User model
+│   ├── activity.py      # Activity tracking
+│   ├── transport.py     # Transportation methods
+│   ├── carbon_intensity.py # Carbon calculation data
+│   └── daily_log.py     # Daily activity logs
+│
+├── services/            # Business logic
+│   ├── auth_service.py  # Authentication services
+│   ├── calculation_service.py # Carbon calculation logic
+│   ├── carbon_service.py # Carbon data services
+│   └── dvla_service.py  # DVLA API integration
+│
+├── templates/           # HTML templates
+│   ├── base.html        # Base template
+│   ├── index.html       # Home page
+│   ├── login.html       # Login page
+│   ├── register.html    # Registration page
+│   ├── dashboard.html   # User dashboard
+│   ├── profile.html     # User profile
+│   ├── activities.html  # Activity management
+│   ├── edit_activity.html # Activity editing
+│   ├── transport.html   # Transportation management
+│   └── visualizations.html # Data visualizations
+│
+├── static/
+│   ├── css/
+│   │   └── style.css    # Main stylesheet
+│   └── js/
+│       └── main.js      # Client-side JavaScript
+│
+└── DVLA_API_test/
+    └── api_test.py      # DVLA API testing
+
+
+
+Detailed File Breakdown:
+
+Python Files:
+├── app.py - Main application logic
+├── services/calculation_service.py - Carbon calculations
+├── services/carbon_service.py - Carbon data
+├── services/dvla_service.py - API integration
+├── services/auth_service.py - Authentication
+├── models/carbon_intensity.py - Carbon data model
+├── database/init_db.py - DB initialization
+├── models/activity.py - Activity model
+├── models/daily_log.py - Daily log model
+├── models/transport.py - Transport model
+├── models/user.py - User model
+├── config.py - Configuration
+├── DVLA_API_test/api_test.py - API testing
+└── models/__init__.py - Package initialization
+
+HTML Templates:
+├── visualizations.html - Data charts
+├── activities.html - Activity management
+├── dashboard.html - User dashboard
+├── transport.html - Transport management
+├── edit_activity.html - Activity editing
+├── profile.html - User profile
+├── register.html - User registration
+├── base.html - Base template
+├── index.html - Home page
+└── login.html - Login page
+
+Other Files:
+├── static/css/style.css - Styling
+├── static/js/main.js - Client-side logic
+└── database/schema.sql - Database schema
+
+KEY FEATURES
+------------
+
+1. User Authentication
+   - Registration and login system
+   - Password hashing with bcrypt
+   - Session management
+
+2. Activity Tracking
+   - Record daily activities
+   - Calculate carbon emissions
+   - Edit and manage activities
+
+3. Transportation Management
+   - Track transportation methods
+   - Vehicle information via DVLA API
+   - Carbon calculation for travel
+
+4. Data Visualization
+   - Charts and graphs for carbon data
+   - Progress tracking
+   - Historical data analysis
+
+5. Carbon Calculation
+   - Multiple calculation methods
+   - Real-time carbon intensity data
+   - Customizable calculation parameters
+
+DEPENDENCIES
+------------
+
+Main Dependencies (from requirements.txt):
+- Flask: Web framework
+- Flask-SQLAlchemy: Database ORM
+- Flask-Login: User authentication
+- mysql-connector-python: MySQL database connector
+- python-dotenv: Environment variable management
+- bcrypt: Password hashing
+
+
+

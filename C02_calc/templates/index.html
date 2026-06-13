@@ -1,0 +1,90 @@
+{% extends "base.html" %} {% block content %}
+<div class="text-center py-16">
+  <h1 class="text-4xl font-bold text-gray-800 mb-6">
+    Track Your Carbon Footprint
+  </h1>
+  <p class="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
+    Monitor your daily activities, calculate your CO₂ impact, and discover ways
+    to reduce your environmental footprint.
+  </p>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+    <div class="bg-white p-6 rounded-lg shadow-md">
+      <div class="text-green-600 text-4xl mb-4">🌍</div>
+      <h3 class="text-xl font-semibold mb-3">Track Activities</h3>
+      <p class="text-gray-600">
+        Log daily activities and see their carbon impact in real-time.
+      </p>
+    </div>
+
+    <div class="bg-white p-6 rounded-lg shadow-md">
+      <div class="text-green-600 text-4xl mb-4">🚗</div>
+      <h3 class="text-xl font-semibold mb-3">Vehicle Lookup</h3>
+      <p class="text-gray-600">
+        Use DVLA API to get accurate vehicle emissions data.
+      </p>
+    </div>
+
+    <div class="bg-white p-6 rounded-lg shadow-md">
+      <div class="text-green-600 text-4xl mb-4">📊</div>
+      <h3 class="text-xl font-semibold mb-3">Visualize Data</h3>
+      <p class="text-gray-600">
+        Beautiful charts showing your carbon footprint trends.
+      </p>
+    </div>
+  </div>
+
+  {% if not current_user.is_authenticated %}
+  <div class="space-x-4">
+    <a
+      href="{{ url_for('register') }}"
+      class="bg-green-600 hover:bg-green-700 text-white px-8 py-3 rounded-lg font-semibold text-lg"
+    >
+      Get Started
+    </a>
+    <a
+      href="{{ url_for('login') }}"
+      class="border border-green-600 text-green-600 hover:bg-green-50 px-8 py-3 rounded-lg font-semibold text-lg"
+    >
+      Sign In
+    </a>
+  </div>
+  {% else %}
+  <div class="space-x-4">
+    <a
+      href="{{ url_for('dashboard') }}"
+      class="bg-green-600 hover:bg-green-700 text-white px-8 py-3 rounded-lg font-semibold text-lg"
+    >
+      Go to Dashboard
+    </a>
+  </div>
+  {% endif %}
+
+  <div class="mt-16 bg-white p-8 rounded-lg shadow-md">
+    <h2 class="text-2xl font-bold text-gray-800 mb-6">
+      Why Track Your Carbon Footprint?
+    </h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-left">
+      <div>
+        <h3 class="text-lg font-semibold mb-3 text-green-600">
+          Environmental Impact
+        </h3>
+        <p class="text-gray-600">
+          Understanding your carbon footprint helps you make informed decisions
+          that reduce your environmental impact and contribute to a sustainable
+          future.
+        </p>
+      </div>
+      <div>
+        <h3 class="text-lg font-semibold mb-3 text-green-600">
+          Personal Awareness
+        </h3>
+        <p class="text-gray-600">
+          Track how your daily choices affect the planet and discover practical
+          ways to reduce your emissions without compromising your lifestyle.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

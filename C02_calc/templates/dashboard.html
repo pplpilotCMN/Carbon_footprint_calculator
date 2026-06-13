@@ -1,0 +1,270 @@
+{% extends "base.html" %} {% block content %}
+<div class="space-y-8">
+  <!-- Welcome Section -->
+  <div class="bg-white p-6 rounded-lg shadow-md">
+    <h1 class="text-2xl font-bold text-gray-800 mb-2">
+      Welcome back, {{ user.username }}!
+    </h1>
+    <p class="text-gray-600">
+      Track your carbon footprint and make sustainable choices.
+    </p>
+  </div>
+
+  <!-- Today's Carbon Footprint -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+    <!-- Today's Summary -->
+    <div class="bg-white p-6 rounded-lg shadow-md">
+      <h2 class="text-xl font-semibold text-gray-800 mb-4">
+        Today's Carbon Footprint
+      </h2>
+
+      {% if today_footprint %}
+      <div class="space-y-4">
+        <div class="flex justify-between items-center">
+          <span class="text-gray-600">Total CO₂:</span>
+          <span class="text-2xl font-bold text-green-600"
+            >{{ "%.1f"|format(today_footprint.total_co2) }} kg</span
+          >
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex justify-between">
+            <span class="text-gray-600">Household:</span>
+            <span class="font-medium"
+              >{{ "%.1f"|format(today_footprint.household_co2) }} kg</span
+            >
+          </div>
+          <div class="flex justify-between">
+            <span class="text-gray-600">Activities:</span>
+            <span class="font-medium"
+              >{{ "%.1f"|format(today_footprint.activities_co2) }} kg</span
+            >
+          </div>
+          <div class="flex justify-between">
+            <span class="text-gray-600">Transport:</span>
+            <span class="font-medium"
+              >{{ "%.1f"|format(today_footprint.transport_co2) }} kg</span
+            >
+          </div>
+        </div>
+
+        <!-- Breakdown Chart -->
+        <div class="mt-4">
+          <h3 class="text-sm font-semibold text-gray-700 mb-2">Breakdown</h3>
+          <div class="w-full bg-gray-200 rounded-full h-2">
+            {% if today_footprint and today_footprint.breakdown_percentages %}
+            <div
+              class="bg-green-600 h-2 rounded-full"
+              style="width: {{ today_footprint.breakdown_percentages.household }}%"
+            ></div>
+            <div
+              class="bg-blue-600 h-2 rounded-full -mt-2"
+              style="width: {{ today_footprint.breakdown_percentages.activities }}%; margin-left: {{ today_footprint.breakdown_percentages.household }}%"
+            ></div>
+            <div
+              class="bg-orange-600 h-2 rounded-full -mt-2"
+              style="width: {{ today_footprint.breakdown_percentages.transport }}%; margin-left: {{ today_footprint.breakdown_percentages.household + today_footprint.breakdown_percentages.activities }}%"
+            ></div>
+            {% endif %}
+          </div>
+          <div class="flex justify-between text-xs text-gray-600 mt-1">
+            <span>Household</span>
+            <span>Activities</span>
+            <span>Transport</span>
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <p class="text-gray-600">
+        No data available for today. Start tracking your activities!
+      </p>
+      {% endif %}
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="bg-white p-6 rounded-lg shadow-md">
+      <h2 class="text-xl font-semibold text-gray-800 mb-4">Quick Actions</h2>
+      <div class="space-y-3">
+        <a
+          href="{{ url_for('activities') }}"
+          class="w-full bg-green-600 text-white py-2 px-4 rounded-md hover:bg-green-700 transition-colors block text-center"
+        >
+          ➕ Add Activity
+        </a>
+        <a
+          href="{{ url_for('transport') }}"
+          class="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition-colors block text-center"
+        >
+          🚗 Add Transport
+        </a>
+        <a
+          href="{{ url_for('visualizations') }}"
+          class="w-full bg-purple-600 text-white py-2 px-4 rounded-md hover:bg-purple-700 transition-colors block text-center"
+        >
+          📊 View Charts
+        </a>
+      </div>
+
+      <!-- Household Info -->
+      <div class="mt-6 p-4 bg-gray-50 rounded-md">
+        <h3 class="text-sm font-semibold text-gray-700 mb-2">Your Household</h3>
+        <p class="text-sm text-gray-600">
+          {{ user.accommodation_type|replace('_', ' ')|title }} with {{
+          user.occupants_count }} occupant(s)
+        </p>
+        <p class="text-sm text-gray-600 mt-1">
+          Daily household contribution: {{
+          "%.1f"|format(user.get_daily_household_co2()) }} kg CO₂
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Carbon Intensity Widget -->
+  <div class="bg-white p-6 rounded-lg shadow-md">
+    <div class="flex items-center mb-4">
+      <h2 class="text-xl font-semibold text-gray-800 mr-2">
+        Current UK Carbon Intensity
+      </h2>
+      <!-- Tooltip trigger -->
+      <div class="relative group">
+        <span class="text-gray-400 hover:text-gray-600 cursor-help text-lg"
+          >❓</span
+        >
+        <!-- Tooltip content -->
+        <div
+          class="absolute left-1/2 transform -translate-x-1/2 bottom-full mb-2 w-64 p-3 bg-gray-800 text-white text-sm rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-10"
+        >
+          Carbon intensity is a measure of how "clean" or "dirty" the
+          electricity is right now. It shows how much CO₂ is released to make
+          each unit of power. The number changes during the day depending on
+          whether more energy comes from renewables (cleaner) or fossil fuels
+          (dirtier). Lower carbon intensity means greener electricity and less
+          impact on the planet.
+          <div
+            class="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-gray-800"
+          ></div>
+        </div>
+      </div>
+    </div>
+    <div id="carbon-intensity-widget">
+      {% if carbon_intensity %}
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="text-center">
+          <div class="text-3xl font-bold text-gray-800 intensity-value">
+            {{ carbon_intensity.carbon_intensity }} gCO₂/kWh
+          </div>
+          <div
+            class="intensity-level badge mt-2 {{ 
+                        'intensity-low' if carbon_intensity.intensity_level == 'Very Low' or carbon_intensity.intensity_level == 'Low' else
+                        'intensity-moderate' if carbon_intensity.intensity_level == 'Moderate' else
+                        'intensity-high'
+                    }}"
+          >
+            {{ carbon_intensity.intensity_level }}
+          </div>
+        </div>
+
+        <div class="text-center">
+          <div class="text-lg text-gray-600">Fossil Fuel Usage</div>
+          <div class="text-2xl font-bold text-gray-800">
+            {{ carbon_intensity.fossil_fuel_percentage }}%
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-lg font-semibold text-gray-700 mb-2">Energy Tips</h3>
+          <ul class="intensity-tips text-sm text-gray-600 space-y-1">
+            {% for tip in carbon_intensity.tips[:3] %}
+            <li>• {{ tip }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+      {% else %}
+      <p class="text-gray-600">Carbon intensity data not available.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Weekly Summary -->
+  {% if weekly_summary %}
+  <div class="bg-white p-6 rounded-lg shadow-md">
+    <h2 class="text-xl font-semibold text-gray-800 mb-4">Weekly Summary</h2>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="text-center p-4 bg-green-50 rounded-lg">
+        <div class="text-2xl font-bold text-green-600">
+          {{ "%.1f"|format(weekly_summary.total_co2) }} kg
+        </div>
+        <div class="text-sm text-green-800">Total CO₂</div>
+      </div>
+      <div class="text-center p-4 bg-blue-50 rounded-lg">
+        <div class="text-2xl font-bold text-blue-600">
+          {{ "%.1f"|format(weekly_summary.average_daily_co2) }} kg
+        </div>
+        <div class="text-sm text-blue-800">Daily Average</div>
+      </div>
+      <div class="text-center p-4 bg-orange-50 rounded-lg">
+        <div class="text-2xl font-bold text-orange-600">
+          {{ "%.1f"|format(weekly_summary.transport_co2) }} kg
+        </div>
+        <div class="text-sm text-orange-800">Transport</div>
+      </div>
+      <div class="text-center p-4 bg-purple-50 rounded-lg">
+        <div class="text-2xl font-bold text-purple-600">
+          {{ weekly_summary.days|length }}
+        </div>
+        <div class="text-sm text-purple-800">Days Tracked</div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Recent Activities -->
+  <div class="bg-white p-6 rounded-lg shadow-md">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-xl font-semibold text-gray-800">Recent Activities</h2>
+      <a
+        href="{{ url_for('activities') }}"
+        class="text-green-600 hover:text-green-700 text-sm"
+      >
+        View/Edit All →
+      </a>
+    </div>
+
+    {% if user.activities %}
+    <div class="space-y-3">
+      {% for activity in user.activities[-5:]|reverse %}
+      <div class="flex justify-between items-center p-3 bg-gray-50 rounded-md">
+        <div>
+          <span class="font-medium">{{ activity.get_activity_name() }}</span>
+          <span class="text-sm text-gray-600 ml-2"
+            >{{ activity.activity_date.strftime('%Y-%m-%d') }}</span
+          >
+        </div>
+        <span class="text-red-600 font-medium"
+          >{{ "%.1f"|format(activity.co2_value) }} kg</span
+        >
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-gray-600">
+      No activities recorded yet.
+      <a
+        href="{{ url_for('activities') }}"
+        class="text-green-600 hover:text-green-700"
+        >Add your first activity!</a
+      >
+    </p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %} {% block scripts %}
+<script>
+  // Refresh carbon intensity data every 5 minutes
+  setInterval(() => {
+    loadCarbonIntensity();
+  }, 5 * 60 * 1000);
+</script>
+{% endblock %}

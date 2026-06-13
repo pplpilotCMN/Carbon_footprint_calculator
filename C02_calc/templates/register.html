@@ -1,0 +1,117 @@
+{% extends "base.html" %} {% block content %}
+<div class="max-w-md mx-auto bg-white p-8 rounded-lg shadow-md">
+  <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center">
+    Create Account
+  </h2>
+
+  <form method="POST" class="space-y-4">
+    <div>
+      <label for="username" class="block text-sm font-medium text-gray-700 mb-1"
+        >Username</label
+      >
+      <input
+        type="text"
+        id="username"
+        name="username"
+        required
+        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+      />
+    </div>
+
+    <div>
+      <label for="password" class="block text-sm font-medium text-gray-700 mb-1"
+        >Password</label
+      >
+      <input
+        type="password"
+        id="password"
+        name="password"
+        required
+        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+      />
+    </div>
+
+    <div>
+      <label
+        for="confirm_password"
+        class="block text-sm font-medium text-gray-700 mb-1"
+        >Confirm Password</label
+      >
+      <input
+        type="password"
+        id="confirm_password"
+        name="confirm_password"
+        required
+        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+      />
+    </div>
+
+    <div>
+      <label
+        for="accommodation_type"
+        class="block text-sm font-medium text-gray-700 mb-1"
+        >Accommodation Type</label
+      >
+      <select
+        id="accommodation_type"
+        name="accommodation_type"
+        required
+        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+      >
+        <option value="">Select accommodation type</option>
+        <option value="detached">Detached House</option>
+        <option value="semi_detached">Semi-Detached House</option>
+        <option value="terraced">Terraced House</option>
+        <option value="flat">Flat/Apartment</option>
+        <option value="other">Other</option>
+      </select>
+    </div>
+
+    <div>
+      <label
+        for="occupants_count"
+        class="block text-sm font-medium text-gray-700 mb-1"
+        >Number of Occupants</label
+      >
+      <input
+        type="number"
+        id="occupants_count"
+        name="occupants_count"
+        min="1"
+        max="20"
+        value="1"
+        required
+        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+      />
+    </div>
+
+    <button
+      type="submit"
+      class="w-full bg-green-600 text-white py-2 px-4 rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500"
+    >
+      Register
+    </button>
+  </form>
+
+  <div class="mt-6 text-center">
+    <p class="text-gray-600">Already have an account?</p>
+    <a
+      href="{{ url_for('login') }}"
+      class="text-green-600 hover:text-green-700 font-semibold"
+    >
+      Sign in here
+    </a>
+  </div>
+
+  <div class="mt-6 p-4 bg-gray-50 rounded-md">
+    <h3 class="text-sm font-semibold text-gray-700 mb-2">
+      Why we ask for accommodation details:
+    </h3>
+    <p class="text-xs text-gray-600">
+      Your accommodation type and number of occupants help us calculate your
+      daily household carbon footprint more accurately. This information is used
+      to provide personalized insights and recommendations.
+    </p>
+  </div>
+</div>
+{% endblock %}

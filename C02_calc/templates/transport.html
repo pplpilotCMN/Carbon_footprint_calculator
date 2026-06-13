@@ -1,0 +1,267 @@
+{% extends "base.html" %} {% block content %}
+<div class="space-y-8">
+  <!-- Vehicle Lookup Section -->
+  <div class="bg-white p-6 rounded-lg shadow-md">
+    <h2 class="text-xl font-semibold text-gray-800 mb-4">Vehicle Lookup</h2>
+
+    <form method="POST" class="space-y-4">
+      <div>
+        <label
+          for="registration_number"
+          class="block text-sm font-medium text-gray-700 mb-1"
+        >
+          Vehicle Registration Number
+        </label>
+        <input
+          type="text"
+          id="registration_number"
+          name="registration_number"
+          required
+          placeholder="e.g., AB12 CDE"
+          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+        />
+        <p class="text-xs text-gray-500 mt-1">
+          Enter your UK vehicle registration number
+        </p>
+      </div>
+
+      <button
+        type="submit"
+        name="lookup_vehicle"
+        class="bg-green-600 text-white py-2 px-4 rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500"
+      >
+        🔍 Lookup Vehicle
+      </button>
+    </form>
+  </div>
+
+  <!-- Default Transport Options -->
+  <div class="bg-white p-6 rounded-lg shadow-md">
+    <h2 class="text-xl font-semibold text-gray-800 mb-4">
+      Default Transport Options
+    </h2>
+
+    <form method="POST" class="space-y-4">
+      <div>
+        <label
+          for="default_type"
+          class="block text-sm font-medium text-gray-700 mb-1"
+        >
+          Select Default Transport
+        </label>
+        <select
+          id="default_type"
+          name="default_type"
+          required
+          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+        >
+          <option value="">Select transport type</option>
+          <option value="bus">Bus</option>
+          <option value="train">Train</option>
+          <option value="cycle">Cycle</option>
+          <option value="walk">Walk</option>
+        </select>
+      </div>
+
+      <button
+        type="submit"
+        name="add_default"
+        class="bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+      >
+        ➕ Add Transport Option
+      </button>
+    </form>
+  </div>
+
+  <!-- Current Transport Methods -->
+  <div class="bg-white p-6 rounded-lg shadow-md">
+    <h2 class="text-xl font-semibold text-gray-800 mb-4">
+      Your Transport Methods
+    </h2>
+
+    {% if transport %}
+    <div class="space-y-4">
+      {% for item in transport %}
+      <div class="border border-gray-200 rounded-lg p-4">
+        <div class="flex justify-between items-start">
+          <div>
+            <h3 class="font-semibold text-gray-800">
+              {% if item.is_default %} {{ item.default_type|capitalize }} {%
+              else %} {{ item.make }} {{ item.model }} {% endif %}
+            </h3>
+
+            {% if not item.is_default %}
+            <p class="text-sm text-gray-600">
+              Registration: {{ item.vehicle_registration }}<br />
+              Fuel: {{ item.fuel_type }}<br />
+              CO₂: {{ item.co2_emissions }} g/km
+            </p>
+            {% else %}
+            <p class="text-sm text-gray-600">Zero or low emissions transport</p>
+            {% endif %}
+          </div>
+
+          <div class="text-right">
+            <span
+              class="inline-block px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full"
+            >
+              {% if item.is_default %}Default{% else %}Vehicle{% endif %}
+            </span>
+            {% if not item.is_default %}
+            <form method="POST" class="mt-2">
+              <input type="hidden" name="vehicle_id" value="{{ item.id }}" />
+              <button
+                type="submit"
+                name="delete_vehicle"
+                class="text-red-600 hover:text-red-800 text-sm"
+                onclick="return confirm('Are you sure you want to remove this vehicle?')"
+              >
+                🗑️ Remove
+              </button>
+            </form>
+            {% endif %}
+          </div>
+        </div>
+
+        {% if not item.is_default %}
+        <div class="mt-3 pt-3 border-t border-gray-100">
+          <h4 class="text-sm font-medium text-gray-700 mb-2">
+            Journey Calculator
+          </h4>
+          <div class="flex space-x-2 items-end">
+            <div class="flex-1">
+              <label class="block text-xs text-gray-600 mb-1">Distance</label>
+              <input
+                type="number"
+                step="0.1"
+                min="0"
+                placeholder="0.0"
+                class="w-full px-2 py-1 border border-gray-300 rounded text-sm journey-distance"
+              />
+            </div>
+            <div>
+              <label class="block text-xs text-gray-600 mb-1">Units</label>
+              <select
+                class="px-2 py-1 border border-gray-300 rounded text-sm journey-units"
+              >
+                <option value="km">km</option>
+                <option value="miles">miles</option>
+              </select>
+            </div>
+            <button
+              class="bg-green-600 text-white px-3 py-1 rounded text-sm hover:bg-green-700 calculate-journey"
+              data-co2-emissions="{{ item.co2_emissions if item.co2_emissions else 0 }}"
+              data-is-default="{{ 'true' if item.is_default else 'false' }}"
+              data-default-type="{{ item.default_type if item.is_default else '' }}"
+            >
+              Calculate
+            </button>
+          </div>
+          <div class="journey-result mt-2 text-sm text-green-600 hidden"></div>
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-gray-600 text-center py-8">
+      No transport methods added yet. Look up your vehicle or add a default
+      transport option above.
+    </p>
+    {% endif %}
+  </div>
+
+  <!-- Transport Tips -->
+  <div class="bg-white p-6 rounded-lg shadow-md">
+    <h2 class="text-xl font-semibold text-gray-800 mb-4">Transport Tips</h2>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="bg-green-50 p-4 rounded-lg">
+        <h3 class="font-semibold text-green-800 mb-2">🚗 Reduce Car Usage</h3>
+        <ul class="text-sm text-green-700 space-y-1">
+          <li>• Combine errands to reduce trips</li>
+          <li>• Use public transport when possible</li>
+          <li>• Consider carpooling with colleagues</li>
+          <li>• Walk or cycle for short distances</li>
+        </ul>
+      </div>
+
+      <div class="bg-blue-50 p-4 rounded-lg">
+        <h3 class="font-semibold text-blue-800 mb-2">🚆 Public Transport</h3>
+        <ul class="text-sm text-blue-700 space-y-1">
+          <li>• Trains produce 80% less CO₂ than cars</li>
+          <li>• Buses are more efficient per passenger</li>
+          <li>• Consider off-peak travel for better rates</li>
+          <li>• Use travel apps to plan efficient routes</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block scripts %}
+<script>
+  function calculateJourney(button, co2Emissions, isDefault, defaultType) {
+    const container = button.closest('.border-t');
+    const distanceInput = container.querySelector('.journey-distance');
+    const unitsSelect = container.querySelector('.journey-units');
+    const resultDiv = container.querySelector('.journey-result');
+
+    const distance = parseFloat(distanceInput.value);
+    const units = unitsSelect.value;
+
+    if (!distance || distance <= 0) {
+      resultDiv.textContent = 'Please enter a valid distance';
+      resultDiv.className = 'journey-result mt-2 text-sm text-red-600';
+      resultDiv.classList.remove('hidden');
+      return;
+    }
+
+    let co2Kg = 0;
+
+    if (isDefault) {
+      // Default transport calculations
+      const emissionsPerKm = {
+        bus: 0.08,
+        train: 0.035,
+        cycle: 0,
+        walk: 0,
+      };
+
+      let distanceKm = distance;
+      if (units === 'miles') {
+        distanceKm = distance * 1.60934;
+      }
+
+      co2Kg = emissionsPerKm[defaultType] * distanceKm;
+    } else {
+      // Vehicle calculation
+      let distanceKm = distance;
+      if (units === 'miles') {
+        distanceKm = distance * 1.60934;
+      }
+
+      // Convert g/km to kg for the journey
+      co2Kg = (co2Emissions / 1000) * distanceKm;
+    }
+
+    resultDiv.textContent = `Journey emissions: ${co2Kg.toFixed(2)} kg CO₂`;
+    resultDiv.className = 'journey-result mt-2 text-sm text-green-600';
+    resultDiv.classList.remove('hidden');
+  }
+
+  // Initialize any interactive elements
+  document.addEventListener('DOMContentLoaded', function () {
+    // Add event listeners to calculate journey buttons
+    document.querySelectorAll('.calculate-journey').forEach((button) => {
+      button.addEventListener('click', function () {
+        const co2Emissions = parseFloat(
+          this.getAttribute('data-co2-emissions')
+        );
+        const isDefault = this.getAttribute('data-is-default') === 'true';
+        const defaultType = this.getAttribute('data-default-type');
+        calculateJourney(this, co2Emissions, isDefault, defaultType);
+      });
+    });
+  });
+</script>
+{% endblock %}

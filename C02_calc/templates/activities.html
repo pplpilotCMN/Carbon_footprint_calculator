@@ -1,0 +1,313 @@
+{% extends "base.html" %} {% block content %}
+<div class="space-y-8">
+  <!-- Add Activity Form -->
+  <div class="bg-white p-6 rounded-lg shadow-md">
+    <h2 class="text-xl font-semibold text-gray-800 mb-4">Add New Activity</h2>
+
+    <form
+      method="POST"
+      action="{{ url_for('add_activity') }}"
+      class="space-y-4"
+    >
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label
+            for="activity_type_id"
+            class="block text-sm font-medium text-gray-700 mb-1"
+          >
+            Activity Type
+          </label>
+          <select
+            id="activity_type_id"
+            name="activity_type_id"
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+          >
+            <option value="">Select activity type</option>
+            {% for activity_type in activity_types %}
+            <option
+              value="{{ activity_type.id }}"
+              data-unit="{{ activity_type.unit }}"
+              data-co2="{{ activity_type.default_co2 }}"
+            >
+              {{ activity_type.name }} ({{ activity_type.default_co2 }} kg CO₂
+              per {{ activity_type.unit }})
+            </option>
+            {% endfor %}
+            <option value="custom">Custom Activity</option>
+          </select>
+        </div>
+
+        <div id="custom-name-container" class="hidden">
+          <label
+            for="custom_name"
+            class="block text-sm font-medium text-gray-700 mb-1"
+          >
+            Custom Activity Name
+          </label>
+          <input
+            type="text"
+            id="custom_name"
+            name="custom_name"
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+          />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label
+            for="quantity"
+            class="block text-sm font-medium text-gray-700 mb-1"
+          >
+            Quantity
+          </label>
+          <input
+            type="number"
+            id="quantity"
+            name="quantity"
+            step="0.1"
+            min="0.1"
+            value="1.0"
+            required
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+          />
+          <p id="unit-display" class="text-xs text-gray-500 mt-1">units</p>
+        </div>
+
+        <div id="custom-co2-container" class="hidden">
+          <label
+            for="co2_value"
+            class="block text-sm font-medium text-gray-700 mb-1"
+          >
+            CO₂ Emissions (kg)
+          </label>
+          <input
+            type="number"
+            id="co2_value"
+            name="co2_value"
+            step="0.01"
+            min="0"
+            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label
+          for="description"
+          class="block text-sm font-medium text-gray-700 mb-1"
+        >
+          Description (Optional)
+        </label>
+        <textarea
+          id="description"
+          name="description"
+          rows="3"
+          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+        ></textarea>
+      </div>
+
+      <div>
+        <label
+          for="activity_date"
+          class="block text-sm font-medium text-gray-700 mb-1"
+        >
+          Date
+        </label>
+        <input
+          type="date"
+          id="activity_date"
+          name="activity_date"
+          value="{{ today }}"
+          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500"
+        />
+      </div>
+
+      <div id="co2-preview" class="p-3 bg-gray-50 rounded-md hidden">
+        <p class="text-sm text-gray-700">
+          Estimated CO₂:
+          <span id="co2-estimate" class="font-semibold">0.00</span> kg
+        </p>
+      </div>
+
+      <button
+        type="submit"
+        class="bg-green-600 text-white py-2 px-4 rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500"
+      >
+        ➕ Add Activity
+      </button>
+    </form>
+  </div>
+
+  <!-- Activity List -->
+  <div class="bg-white p-6 rounded-lg shadow-md">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-xl font-semibold text-gray-800">Your Activities</h2>
+      <span class="text-sm text-gray-600">
+        {{ activities|length }} activity{{ 'ies' if activities|length != 1 else
+        '' }} recorded
+      </span>
+    </div>
+
+    {% if activities %}
+    <div class="space-y-3">
+      {% for activity in activities %}
+      <div class="border border-gray-200 rounded-lg p-4">
+        <div class="flex justify-between items-start">
+          <div class="flex-1">
+            <h3 class="font-semibold text-gray-800">
+              {{ activity.get_activity_name() }}
+            </h3>
+            <p class="text-sm text-gray-600">
+              {{ activity.activity_date.strftime('%d %b %Y') }} {% if
+              activity.quantity != 1.0 %} • Quantity: {{ activity.quantity }} {%
+              endif %} {% if activity.description %} • {{ activity.description
+              }} {% endif %}
+            </p>
+          </div>
+          <div class="text-right">
+            <span class="text-red-600 font-semibold">
+              {{ "%.2f"|format(activity.co2_value) }} kg CO₂
+            </span>
+          </div>
+        </div>
+        <div class="flex space-x-3 mt-3 pt-3 border-t border-gray-100">
+          <button
+            onclick="openEditModal({{ activity.id }})"
+            class="text-blue-600 hover:text-blue-800 text-sm flex items-center"
+          >
+            <span class="mr-1">✏️</span> Edit
+          </button>
+          <form
+            method="POST"
+            action="{{ url_for('delete_activity', activity_id=activity.id) }}"
+            class="inline"
+          >
+            <button
+              type="submit"
+              onclick="return confirm('Are you sure you want to delete this activity? This action cannot be undone.')"
+              class="text-red-600 hover:text-red-800 text-sm flex items-center"
+            >
+              <span class="mr-1">🗑️</span> Delete
+            </button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-8">
+      <div class="text-gray-400 text-6xl mb-4">📊</div>
+      <h3 class="text-lg font-semibold text-gray-600 mb-2">
+        No activities yet
+      </h3>
+      <p class="text-gray-500">
+        Start tracking your carbon footprint by adding your first activity!
+      </p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Activity Tips -->
+  <div class="bg-white p-6 rounded-lg shadow-md">
+    <h2 class="text-xl font-semibold text-gray-800 mb-4">
+      Reducing Your Footprint
+    </h2>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-green-50 p-4 rounded-lg">
+        <h3 class="font-semibold text-green-800 mb-3">🏠 At Home</h3>
+        <ul class="text-sm text-green-700 space-y-2">
+          <li>• Switch to LED lighting</li>
+          <li>• Unplug electronics when not in use</li>
+          <li>• Use energy-efficient appliances</li>
+          <li>• Lower thermostat by 1°C</li>
+          <li>• Wash clothes at 30°C</li>
+        </ul>
+      </div>
+
+      <div class="bg-blue-50 p-4 rounded-lg">
+        <h3 class="font-semibold text-blue-800 mb-3">🛒 Lifestyle</h3>
+        <ul class="text-sm text-blue-700 space-y-2">
+          <li>• Reduce meat consumption</li>
+          <li>• Buy local and seasonal produce</li>
+          <li>• Use reusable bags and containers</li>
+          <li>• Reduce food waste</li>
+          <li>• Choose products with less packaging</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const activityTypeSelect = document.getElementById('activity_type_id');
+    const customNameContainer = document.getElementById(
+      'custom-name-container'
+    );
+    const customCo2Container = document.getElementById('custom-co2-container');
+    const co2Preview = document.getElementById('co2-preview');
+    const co2Estimate = document.getElementById('co2-estimate');
+    const unitDisplay = document.getElementById('unit-display');
+    const quantityInput = document.getElementById('quantity');
+    const co2ValueInput = document.getElementById('co2_value');
+
+    // Toggle custom fields based on activity type selection
+    activityTypeSelect.addEventListener('change', function () {
+      const selectedOption = this.options[this.selectedIndex];
+      const isCustom = selectedOption.value === 'custom';
+
+      customNameContainer.classList.toggle('hidden', !isCustom);
+      customCo2Container.classList.toggle('hidden', !isCustom);
+      co2Preview.classList.toggle('hidden', isCustom);
+
+      if (!isCustom && selectedOption.dataset.unit) {
+        unitDisplay.textContent = selectedOption.dataset.unit;
+      } else if (isCustom) {
+        unitDisplay.textContent = 'units';
+      }
+
+      updateCo2Estimate();
+    });
+
+    // Update CO2 estimate when quantity changes
+    quantityInput.addEventListener('input', updateCo2Estimate);
+    co2ValueInput?.addEventListener('input', updateCo2Estimate);
+
+    function updateCo2Estimate() {
+      const selectedOption =
+        activityTypeSelect.options[activityTypeSelect.selectedIndex];
+      const isCustom = selectedOption.value === 'custom';
+      const quantity = parseFloat(quantityInput.value) || 0;
+
+      let estimatedCo2 = 0;
+
+      if (isCustom) {
+        estimatedCo2 = parseFloat(co2ValueInput?.value) || 0;
+      } else if (selectedOption.dataset.co2) {
+        const co2PerUnit = parseFloat(selectedOption.dataset.co2);
+        estimatedCo2 = co2PerUnit * quantity;
+      }
+
+      co2Estimate.textContent = estimatedCo2.toFixed(2);
+    }
+
+    // Initialize
+    updateCo2Estimate();
+  });
+
+  // Edit Modal functionality
+  function openEditModal(activityId) {
+    // For now, redirect to a simple edit form - we'll implement a proper modal later
+    window.location.href = `/edit_activity_form/${activityId}`;
+  }
+
+  function closeEditModal() {
+    const modal = document.querySelector('.fixed.inset-0');
+    if (modal) {
+      modal.remove();
+    }
+  }
+</script>
+{% endblock %}
